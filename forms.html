@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторная работа №3 - Отчёт</title>
+<link rel="stylesheet" href="styl.css">
+</head>
+<body>
+    <!-- Отчёт по лабораторной работе -->
+    <div class="container">
+        <h1>Лабораторная работа №3</h1>
+        <!-- 1. Подключение к серверу и вход в MySQL -->
+        <h2>1. Подключение к серверу и вход в MySQL</h2>
+        <div class="white-block">
+            <img src="ima/im1.jpg" alt="Подключение к серверу">
+        </div>
+
+        <!-- 2. Просмотр баз данных -->
+        <h2>2. Просмотр баз данных на сервере</h2>
+        <div class="white-block">
+            <img src="ima/im2.jpg" alt="Список баз данных">
+            <p>Видим три базы данных: <code>information_schema</code>, <code>performance_schema</code> и нашу базу <code>u82465</code>.</p>
+        </div>
+
+        <!-- 3. Подключение к своей базе -->
+        <h2>3. Подключение к своей базе данных</h2>
+        <div class="white-block">
+            <p>Подключаемся к своей базе данных командой <code>USE u82465;</code></p>
+            <img src="ima/im3.jpg" alt="USE u82465">
+            <p>Проверяем, что подключились к правильной базе:</p>
+            <img src="ima/im4.jpg" alt="SELECT DATABASE()">
+            <p>Команда <code>SELECT DATABASE();</code> возвращает имя текущей базы данных — <code>u82465</code>.</p>
+        </div>
+
+        <!-- 4. Создание таблицы users -->
+        <h2>4. Создание таблицы users</h2>
+        <div class="white-block">
+            <p>Создаем таблицу users, в ней будут храниться все анкеты</p>
+            <img src="ima/im5.jpg" alt="CREATE TABLE users">
+            <div class="note">
+                <h3>Структура таблицы users:</h3>
+                <ul>
+                    <li><strong>id</strong> — Уникальный номер анкеты (id — название колонки (поля), int unsigned — целое число (только положительное, от 0 до 4 млрд), auto_increment — автоматически увеличивается на 1 при каждой новой записи, primary key — главный ключ таблицы (уникальный идентификатор))</li>
+                    <li><strong>full_name</strong> — ФИО (full_name — колонка для хранения ФИО, varchar(150) — строка длиной до 150 символов, not null — обязательное поле)</li>
+                    <li><strong>phone</strong> — Телефон</li>
+                    <li><strong>email</strong> — Email</li>
+                    <li><strong>birth_date</strong> — Дата рождения (birth_date — колонка для даты рождения, date — специальный тип для дат (формат ГГГГ-ММ-ДД), not null — обязательное поле)</li>
+                    <li><strong>gender</strong> — Пол (male/female) (gender — колонка для пола, enum('male', 'female') — может быть только 'male' или 'female', not null — обязательное поле)</li>
+                    <li><strong>bio</strong> — Биография</li>
+                    <li><strong>agreed_to_terms</strong> — Согласие (1/0)</li>
+                    <li><strong>created_at</strong> — Время заполнения (created_at — колонка для даты создания записи, timestamp — тип для хранения даты и времени, default current_timestamp — автоматически ставит текущее время при создании)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 5. Создание таблицы languages -->
+        <h2>5. Создание таблицы languages</h2>
+        <div class="white-block">
+            <p>Создаем таблицу languages для хранения языков программирования</p>
+            <img src="ima/im6.jpg" alt="CREATE TABLE languages">
+            <div class="note">
+                <h3>Структура таблицы languages:</h3>
+                <ul>
+                    <li><strong>id</strong> — уникальный номер языка (id — уникальный номер языка, int unsigned — целое положительное число, auto_increment — автоматически увеличивается при добавлении, primary key — главный ключ (уникальный идентификатор))</li>
+                    <li><strong>name</strong> — название языка программирования (name — название языка программирования, varchar(50) — строка до 50 символов (хватит для любых названий), not null — обязательное поле (не может быть пустым), unique — уникальное значение (не может быть двух языков с одинаковым названием))</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 6. Создание таблицы связи user_languages -->
+        <h2>6. Создание таблицы связи user_languages</h2>
+        <div class="white-block">
+            <p>Создаем таблицу связи user_languages, чтобы связать пользователей и их языки</p>
+            <img src="ima/im7.jpg" alt="CREATE TABLE user_languages">
+            <div class="note">
+                <h3>Структура таблицы user_languages:</h3>
+                <ul>
+                    <li><strong>user_id</strong> — указывает, о каком пользователе идёт речь (user_id — колонка для хранения ID пользователя, int unsigned — такой же тип, как и id в таблице users)</li>
+                    <li><strong>language_id</strong> — указывает, о каком языке идёт речь (language_id — колонка для хранения ID языка, int unsigned — такой же тип, как и id в таблице languages)</li>
+                    <li><strong>primary key (user_id, language_id)</strong> — устанавливает составной первичный ключ из двух полей, гарантирует, что не будет дубликатов</li>
+                    <li><strong>foreign key (user_id) references users(id) on delete cascade</strong> — создаёт внешний ключ — связь с таблицей users, обеспечивает целостность данных — нельзя сослаться на несуществующего пользователя (references users(id) — означает, что user_id должен соответствовать существующему id в таблице users, on delete cascade — если пользователь удаляется из users, то автоматически удаляются все его связи из этой таблицы)</li>
+                    <li><strong>foreign key (language_id) references languages(id) on delete cascade</strong> — то же самое, но для языков, нельзя сослаться на несуществующий язык</li>
+                </ul>
+    
+            </div>
+        </div>
+
+        <!-- 7. Заполнение таблицы языков -->
+        <h2>7. Заполнение таблицы языков</h2>
+        <div class="white-block">
+            <p>Заполняем таблицу languages языками из задания</p>
+            <img src="ima/im9.jpg" alt="INSERT INTO languages">
+            <p>Команда <code>INSERT INTO languages (name) VALUES ...</code> вставляет данные в таблицу languages, заполняя только колонку name (id заполняется автоматически).</p>
+        </div>
+
+        <!-- 8. Проверка таблиц -->
+        <h2>8. Проверка созданных таблиц</h2>
+        <div class="white-block">
+            <p>Проверяем, что у нас есть 3 таблицы и выходим из MySQL</p>
+            <img src="ima/im10.jpg" alt="SHOW TABLES">
+            <p>Команда <code>SHOW TABLES;</code> показывает все таблицы в текущей базе данных. Видим три таблицы: <code>languages</code>, <code>user_languages</code>, <code>users</code>.</p>
+        </div>
+
+        <!-- 9. Создание папки на сервере -->
+        <h2>9. Создание папки на сервере</h2>
+        <div class="white-block">
+            <img src="ima/im11.jpg" alt="mkdir и pwd">
+            <p>Команды:</p>
+            <ul>
+                <li><code>mkdir -p www/web_lab3</code> — создаёт папку web_lab3 в каталоге www</li>
+                <li><code>cd www/web_lab3</code> — переходит в созданную папку</li>
+                <li><code>pwd</code> — показывает текущий путь: <code>/home/u82465/www/web_lab3</code></li>
+            </ul>
+        </div>
+
+        <!-- 10. Копирование файлов на сервер -->
+        <h2>10. Копирование файлов на сервер</h2>
+        <div class="white-block">
+            <p>Перехожу в папку на рабочем столе и оттуда копирую файлы на сервер</p>
+            <img src="ima/im12.jpg" alt="SCP копирование">
+            <p>Команда <code>ls -la ~/www/web_lab3/</code> показывает, что файлы <code>form.html</code> и <code>style.css</code> успешно скопированы.</p>
+        </div>
+
+        <!-- 11. Создание save.php -->
+        <h2>11. Создание файла save.php</h2>
+        <div class="white-block">
+            <p>Создаю файл save.php через редактор nano</p>
+            <img src="ima/im13.jpg" alt="Проверка файлов">
+            <img src="ima/im14.jpg" alt="nano save.php">
+        </div>
+
+        <!-- 12. Успешная отправка формы -->
+        <h2>12. Отправка формы</h2>
+        <div class="white-block">
+            <p>Заполнила форму и отправила данные</p>
+            <img src="ima/im15.jpg" alt="Успешное сохранение">
+            <p>После успешной отправки появляется сообщение: <strong>"Данные успешно сохранены!"</strong></p>
+        </div>
+
+        <!-- 13. Проверка данных в MySQL -->
+        <h2>13. Проверка сохранённых данных в MySQL</h2>
+        <div class="white-block">
+            <p>Заходим в MySQL и подключаемся к базе данных u82465</p>
+            <img src="ima/im1.jpg" alt="Вход в MySQL">
+            
+            <p>Смотрим все записи в таблице users:</p>
+            <img src="ima/im17.jpg" alt="SELECT * FROM users">
+            <p>Результат запроса <code>SELECT * FROM users;</code> показывает сохранённые данные:</p>
+            <ul>
+                <li><strong>id:</strong> 6</li>
+                <li><strong>full_name:</strong> Вероника Полякова</li>
+                <li><strong>phone:</strong> +7 (918) 286-74-70</li>
+                <li><strong>email:</strong> veronica_polyakova00@mail.ru</li>
+                <li><strong>birth_date:</strong> 2006-10-27</li>
+                <li><strong>gender:</strong> female</li>
+                <li><strong>bio:</strong> пренрекры</li>
+                <li><strong>agreed_to_terms:</strong> 1</li>
+                <li><strong>created_at:</strong> 2026-03-05 19:01:05</li>
+            </ul>
+        </div>
+
+        <!-- 14. Связи в таблице user_languages -->
+        <h2>14. Проверка связей в таблице user_languages</h2>
+        <div class="white-block">
+            <p>Смотрим связи в таблице user_languages</p>
+            <img src="ima/im8.jpg" alt="SELECT * FROM user_languages">
+            <p>Запрос <code>SELECT * FROM user_languages;</code> показывает, какие языки выбрал пользователь.</p>
+            
+        </div>
+
+    <!-- Форма для заполнения -->
+    <div class="container">
+        <h1>Анкета</h1>
+        
+        <form action="save.php" method="POST">
+            <!-- 1. ФИО -->
+            <div class="form-group">
+                <label for="fullname">ФИО:</label>
+                <input type="text" id="fullname" name="fullname" required 
+                       placeholder="Иванов Иван Иванович">
+            </div>
+
+            <!-- 2. Телефон -->
+            <div class="form-group">
+                <label for="phone">Телефон:</label>
+                <input type="tel" id="phone" name="phone" required 
+                       placeholder="+7 (999) 123-45-67">
+            </div>
+
+            <!-- 3. Email -->
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required 
+                       placeholder="example@mail.ru">
+            </div>
+
+            <!-- 4. Дата рождения -->
+            <div class="form-group">
+                <label for="birthdate">Дата рождения:</label>
+                <input type="date" id="birthdate" name="birthdate" required>
+            </div>
+
+            <!-- 5. Пол (радиокнопки) -->
+            <div class="form-group">
+                <label>Пол:</label>
+                <div class="radio-group">
+                    <div>
+                        <input type="radio" id="male" name="gender" value="male" required>
+                        <label for="male">Мужской</label>
+                    </div>
+                    <div>
+                        <input type="radio" id="female" name="gender" value="female" required>
+                        <label for="female">Женский</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. Любимые языки программирования (множественный выбор) -->
+            <div class="form-group">
+                <label for="languages">Любимые языки программирования:</label>
+                <select id="languages" name="languages[]" multiple required>
+                    <option value="pascal">Pascal</option>
+                    <option value="c">C</option>
+                    <option value="c++">C++</option>
+                    <option value="javascript">JavaScript</option>
+                    <option value="php">PHP</option>
+                    <option value="python">Python</option>
+                    <option value="java">Java</option>
+                    <option value="haskell">Haskell</option>
+                    <option value="clojure">Clojure</option>
+                    <option value="prolog">Prolog</option>
+                    <option value="scala">Scala</option>
+                    <option value="go">Go</option>
+                </select>
+                <div class="note">Зажмите Ctrl для выбора нескольких</div>
+            </div>
+
+            <!-- 7. Биография -->
+            <div class="form-group">
+                <label for="bio">Биография:</label>
+                <textarea id="bio" name="bio" required 
+                          placeholder="Расскажите о себе..."></textarea>
+            </div>
+
+            <!-- 8. Чекбокс с контрактом -->
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="agreement" name="agreement" required>
+                    <label for="agreement">Я ознакомлен(а) с контрактом</label>
+                </div>
+            </div>
+
+            <!-- 9. Кнопка сохранения -->
+            <button type="submit">Сохранить</button>
+        </form>
+    </div>
+</body>
+</html>
